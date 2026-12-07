@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monthly Marriage Check-In</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE tender, everyday; a private ritual for two
+   IDEA a keepsake journal you open together once a month, one page per step
+   PICTURE two rings in the wine band that draw closer as this month's ratings rise
+   COLOUR white ground, deep wine band, blush panels, coral accent; night is wine-black
+   TYPE DM Serif Display titles + Nunito Sans text
+   LAYOUT band with title, month and names left, rings right; steps row; one calm form column with partner columns side by side (stacked on phones) */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a0f14);--ink:light-dark(#2a1a20,#f6e9ee);--wine:light-dark(#7a1f3d,#4f1229);--blush:light-dark(#fcecf0,#2a1720);--line:light-dark(#ecd0d8,#4a2a36);--coral:light-dark(#d9424f,#ff7a83);--muted:light-dark(#7a5c66,#c7a9b4);--field:light-dark(#ffffff,#21131a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"DM Serif Display",Georgia,serif;font-weight:400;line-height:1.05;letter-spacing:-.01em;text-wrap:balance;margin:0}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--wine);color:#fff;padding:clamp(24px,4vw,48px) max(5vw,16px)}
+.topin{max-width:1100px;margin:auto;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:center}
+.top h1{font-size:clamp(34px,5vw,50px)}
+.sub{opacity:.85;margin:8px 0 18px;max-width:34em}
+.meta{display:flex;flex-wrap:wrap;gap:12px}
+.meta label{display:grid;gap:4px;font-size:14px;font-weight:700}
+.meta input{height:44px;border-radius:10px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;padding:0 12px;font-size:16px;width:11em}
+.meta input::-webkit-calendar-picker-indicator{filter:invert(1)}
+.rings{display:grid;justify-items:center;gap:6px}
+.rings svg{width:min(100%,340px);height:auto}
+.score{display:flex;gap:28px;font-size:14px;text-align:center}
+.score b{display:block;font:400 34px/1 "DM Serif Display",serif}
+.together{font-size:15px;opacity:.9;text-align:center}
+@media(max-width:700px){.topin{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="top">
+ <div class="topin">
+  <div>
+   <h1>Monthly Marriage Check-In</h1>
+   <p class="sub">Six steps: Gottman's State of the Union, Paired's monthly questions and your own life areas review. About an hour, once a month, together.</p>
+   <div class="meta">
+    <label for="month">Month<input type="month" id="month"></label>
+    <label for="nameA">Husband<input id="nameA" maxlength="24"></label>
+    <label for="nameB">Wife<input id="nameB" maxlength="24"></label>
+   </div>
+  </div>
+  <div class="rings">
+   <svg id="ring" viewBox="0 0 340 190" aria-hidden="true"></svg>
+   <div class="score"><div><b id="tA">–</b><span id="lA"></span></div><div><b id="tB">–</b><span id="lB"></span></div></div>
+   <div class="together" id="together">Rate step 3 to see this month's rings.</div>
+  </div>
+ </div>
+</header>
+
+<style>
+.wrap{max-width:1100px;margin:auto;padding:0 max(5vw,16px) 64px}
+.steps{display:flex;gap:8px;overflow-x:auto;padding:18px 0 14px;border-bottom:1px solid var(--line);scrollbar-width:thin}
+.steps button{flex:none;min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:700;font-size:15px;display:flex;align-items:center;gap:8px}
+.steps button[aria-current=true]{background:var(--wine);border-color:var(--wine);color:#fff}
+.steps i{width:9px;height:9px;border-radius:50%;border:2px solid currentColor;opacity:.6}
+.steps i.on{background:var(--coral);border-color:var(--coral);opacity:1}
+.banner{margin:16px 0 0;padding:10px 14px;border-radius:10px;background:var(--blush);font-size:14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+#panel{padding-top:24px}
+#panel h2{font-size:clamp(28px,3.4vw,38px)}
+.src{color:var(--muted);font-size:14px;margin:6px 0 4px}
+.lead{max-width:44em;margin:10px 0 20px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.card{background:var(--blush);border:1px solid var(--line);border-radius:14px;padding:16px}
+.card h3{margin:0 0 10px;font-size:17px}
+.f{display:grid;gap:4px;margin-bottom:12px}
+.f span{font-size:14px;font-weight:700}
+textarea,input.t{width:100%;border:1px solid var(--line);border-radius:10px;background:var(--field);padding:10px 12px;font-size:16px;resize:vertical;min-height:44px}
+textarea{min-height:64px}
+.num{display:flex;gap:8px;align-items:flex-start;margin-bottom:10px}
+.num em{font-style:normal;font-weight:800;color:var(--coral);width:1.4em;padding-top:10px}
+.qs{display:grid;gap:12px;margin-bottom:24px}
+.q label{font-weight:700;display:block;margin-bottom:4px}
+.rt{width:100%;border-collapse:collapse;margin-top:6px}
+.rt th,.rt td{padding:8px 6px;text-align:left;border-bottom:1px solid var(--line)}
+.seg{display:flex;gap:4px}
+.seg button{width:40px;height:44px;border-radius:8px;border:1px solid var(--line);background:var(--field);cursor:pointer;font-weight:800}
+.seg button.on{background:var(--coral);border-color:var(--coral);color:#fff}
+.formula{background:var(--field);border-left:4px solid var(--coral);padding:12px 16px;border-radius:0 10px 10px 0;margin:8px 0 16px;font-size:17px}
+.att{display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:8px;margin:0 0 20px;padding:0;list-style:none}
+.att li{background:var(--blush);border-radius:10px;padding:10px 12px;font-size:15px}
+.att b{color:var(--coral);font-size:18px}
+.nav{display:flex;justify-content:space-between;gap:12px;margin-top:24px;flex-wrap:wrap}
+.btn{min-height:44px;padding:8px 18px;border-radius:10px;border:1px solid var(--wine);background:var(--wine);color:#fff;font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px}
+.chk input{width:22px;height:22px;accent-color:var(--coral)}
+.hist{display:grid;gap:12px}
+.act{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:8px;align-items:center;margin-bottom:8px}
+.act input[type=checkbox]{width:22px;height:22px;accent-color:var(--coral)}
+select{height:44px;border:1px solid var(--line);border-radius:10px;background:var(--field);padding:0 8px;font-size:16px}
+.seg10{flex-wrap:wrap}
+.card small{display:block;margin-bottom:4px}
+@media(max-width:600px){.act{grid-template-columns:auto minmax(0,1fr) auto}.act select{grid-column:2}}
+.hrow{display:grid;grid-template-columns:8em minmax(0,1fr) minmax(0,1.3fr);gap:16px;align-items:start;padding:14px 0;border-bottom:1px solid var(--line)}
+.hrow h3{margin:0;font-size:17px}
+.bar{display:grid;grid-template-columns:5.5em minmax(0,1fr) 3em;gap:8px;align-items:center;font-size:14px;margin-bottom:6px}
+.bar div{height:12px;border-radius:6px;background:var(--line);overflow:hidden}
+.bar s{display:block;height:100%;background:var(--coral);text-decoration:none}
+.bar s.b{background:var(--wine)}
+.bar output{text-align:right;font-variant-numeric:tabular-nums}
+.small{font-size:14px;color:var(--muted)}
+.scroll{overflow-x:auto}
+.backup{margin-top:28px}
+.backup summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+#msg{min-height:1.5em;font-weight:700;color:var(--coral)}
+@media(max-width:600px){.two{grid-template-columns:minmax(0,1fr)}.hrow{grid-template-columns:minmax(0,1fr)}.seg button{width:36px}}
+</style>
+<main class="wrap">
+ <nav class="steps" id="steps" aria-label="Steps"></nav>
+ <div id="banner"></div>
+ <section id="panel" aria-live="polite"></section>
+</main>
+
+<script>
+{
+const KEY='mmci-v1';
+const STEPS=[
+ {id:'appr',t:'1 · Appreciations'},{id:'right',t:'2 · Going right'},{id:'q',t:'3 · Check-in questions'},
+ {id:'life',t:'4 · Life areas review'},{id:'issue',t:'5 · One issue'},{id:'close',t:'6 · Closing question'},{id:'hist',t:'History & backup'}];
+const QS=['How well do you think we communicated this month?','How happy were you with the way we handled disagreements?',"What's been going well between us lately?",'Is there one area we should put more energy into?','Does anything still feel unresolved?','Have you felt supported? How could I support you better?',"Is there something you'd like me to notice or thank you for?","Did I upset you this month in a way you didn't mention at the time?",'How have you felt about our intimacy this past month?','Is there anything else either of us wants to say?'];
+const LIFE=[['health','Health and fitness','Morning walks, gym time, sleep, eating well'],['chores','Household chores','Groceries, cooking, laundry, cleaning'],['spirit','Spiritual walk','Prayer, devotionals, Bible reading, ministry, fellowship (together and individual)'],['roles','Roles and duties','Who leads and owns what, how we handle conflict'],['work','Work and finances','Shifts, income, job search, bills, budget']];
+const AREAS=[['comm','Communication'],['conf','Handling conflict'],['supp','Feeling supported'],['int','Intimacy']];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const now=new Date();const thisMonth=now.getFullYear()+'-'+pad(now.getMonth()+1);
+const prevOf=m=>{let[y,mo]=m.split('-').map(Number);mo--;if(!mo){mo=12;y--}return y+'-'+pad(mo)};
+const label=m=>{const[y,mo]=m.split('-').map(Number);return new Date(y,mo-1,1).toLocaleDateString(undefined,{month:'long',year:'numeric'})};
+const blank=()=>({appr:{a:['','','','',''],b:['','','','','']},right:{working:'',improved:'',effort:''},q:Array(10).fill(''),rate:{a:{},b:{}},issue:{what:'',a:'',b:'',agree:''},close:{a:'',b:'',keptA:false,keptB:false},life:blankLife()});
+function blankLife(){return {areas:{health:'',chores:'',spirit:'',roles:'',work:''},overall:null,overallNotes:'',change:'',keep:'',actions:[]}}
+function norm(e){if(e&&!e.life)e.life=blankLife();return e}
+
+function sample(){
+ const p=prevOf(thisMonth),c=blank(),o=blank();
+ Object.assign(o.appr,{a:['Cooked every night during my deadline week. So thoughtful.','Called my mum when she was unwell. Shows how kind you are.','Planned the hike on our anniversary.','Listened without fixing when I vented about work.','Let me sleep in twice.'],b:['Fixed the leaking tap without being asked. Reliable as ever.','Wrote me a note before my presentation.','Took the lead on the budget.','Held my hand at the clinic.','Made me laugh after a hard day.']});
+ o.right={working:'Sunday walks are back and we talk more.',improved:'Fewer arguments about chores since the new rota.',effort:'Both of us put phones away at dinner.'};
+ o.q[0]='Better than October. We still talk over each other when tired.';o.q[8]='Want more unhurried time, less end-of-day tiredness.';
+ o.rate={a:{comm:4,conf:3,supp:4,int:3},b:{comm:3,conf:3,supp:5,int:3}};
+ o.issue={what:'Weekend plans get made without checking with each other.',a:'I feel sidelined about plans being set for us, and I need a quick check before we say yes.',b:'I feel stressed about losing free weekends, and I need one plan-free weekend a month.',agree:'Check with each other before accepting; keep the last weekend of the month free.'};
+ o.close={a:'A proper date night with no phones.',b:'A ten-minute chat each evening before bed.',keptA:true,keptB:false};
+ c.appr.a[0]='Took the car in for its service so I didn’t have to.';c.appr.b[0]='Remembered my friend’s birthday and bought the card.';
+ return {names:{a:'Husband',b:'Wife'},m:thisMonth,step:0,sample:true,months:{[p]:o,[thisMonth]:c}};
+}
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){S=null}
+const hotData=window.claude?.hot?.data;
+if(hotData&&hotData.months)S=hotData;
+if(!S||!S.months)S=sample();
+if(S.names.a==='Partner A')S.names.a='Husband';if(S.names.b==='Partner B')S.names.b='Wife';
+window.claude?.hot?.snapshot?.(()=>S);
+let saveT;
+const save=()=>{clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}},250)};
+const cur=()=>norm(S.months[S.m]||(S.months[S.m]=blank()));
+const total=(e,p)=>{if(!e)return null;const v=AREAS.map(([k])=>e.rate[p][k]).filter(Boolean);return v.length?v.reduce((a,b)=>a+b,0):null};
+const filled=(e,id)=>{if(!e)return false;norm(e);if(id==='life'){const L=e.life;return !!(L.overall||L.actions.length||L.overallNotes||L.change||L.keep||Object.values(L.areas).some(Boolean))}const x=id==='q'?[...e.q,...Object.values(e.rate.a),...Object.values(e.rate.b)]:id==='appr'?[...e.appr.a,...e.appr.b]:Object.values(e[id]);return x.some(v=>v&&v!==false)};
+const pr=p=>p==='a'?{s:'she',o:'her'}:{s:'he',o:'him'};
+const nm=p=>esc(S.names[p]||(p==='a'?'Husband':'Wife'));
+
+function drawRings(){
+ const e=S.months[S.m],A=total(e,'a'),B=total(e,'b');
+ $('tA').textContent=A==null?'–':A;$('tB').textContent=B==null?'–':B;
+ $('lA').textContent=(S.names.a||'Husband')+' / 20';$('lB').textContent=(S.names.b||'Wife')+' / 20';
+ const avg=A==null&&B==null?0:((A??B)+(B??A))/40;
+ const r=72,d=2*r*(1-avg*.8)+8,cx=170,ax=cx-d/2,bx=cx+d/2;
+ $('ring').innerHTML=`<defs><linearGradient id="g1" x1="0" x2="1"><stop offset="0" stop-color="#ffd1d6"/><stop offset="1" stop-color="#ff8a93"/></linearGradient></defs>
+ <ellipse cx="${cx}" cy="178" rx="${d/2+r}" ry="8" fill="rgba(0,0,0,.18)"/>
+ <circle cx="${ax}" cy="95" r="${r}" fill="none" stroke="url(#g1)" stroke-width="16" style="transition:cx .6s"/>
+ <circle cx="${bx}" cy="95" r="${r}" fill="none" stroke="#fff" stroke-opacity=".92" stroke-width="16"/>
+ <circle cx="${ax}" cy="95" r="${r}" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="2" transform="translate(-3 -3)"/>`;
+ $('together').textContent=A==null&&B==null?"Rate step 3 to see this month's rings.":`Together: ${Math.round(avg*100)}% of the way. The closer the rings, the stronger the month.`;
+}
+
+function renderSteps(){
+ const e=S.months[S.m];
+ $('steps').innerHTML=STEPS.map((s,i)=>`<button data-step="${i}" aria-current="${i===S.step}">${s.id!=='hist'?`<i class="${filled(e,s.id)?'on':''}"></i>`:''}${s.t}</button>`).join('');
+ $('banner').innerHTML=S.sample?`<div class="banner"><span>These are example entries so you can see how it works.</span><button class="btn ghost" id="clearSample">Clear examples and start</button></div>`:'';
+}
+const ta=(k,v,ph='',rows=2)=>`<textarea data-k="${k}" rows="${rows}" placeholder="${esc(ph)}" aria-label="${esc(ph)}">${esc(v)}</textarea>`;
+const navBtns=()=>`<div class="nav">${S.step>0?`<button class="btn ghost" data-go="${S.step-1}">Back</button>`:'<span></span>'}${S.step<STEPS.length-1?`<button class="btn" data-go="${S.step+1}">Next: ${STEPS[S.step+1].t.replace(/^\d · /,'')}</button>`:''}</div>`;
+
+function render(){
+ renderSteps();drawRings();
+ const e=cur(),id=STEPS[S.step].id;let h='';
+ if(id==='appr'){
+  h=`<h2>Five appreciations</h2><p class="src">Gottman, State of the Union, part 1 · about 10 minutes</p>
+  <p class="lead">Take turns naming five specific things your spouse did this month that you appreciated: what she did for him, and what he did for her, and what each shows about them.</p>
+  <div class="two">${['a','b'].map(p=>`<div class="card"><h3>${nm(p)} appreciates…</h3>${e.appr[p].map((v,i)=>`<div class="num"><em>${i+1}</em>${ta(`appr.${p}.${i}`,v,`What ${pr(p).s} did, and what it shows about ${pr(p).o}`)}</div>`).join('')}</div>`).join('')}</div>`;
+ }else if(id==='right'){
+  const pv=S.months[prevOf(S.m)];
+  h=`<h2>What's going right</h2><p class="src">Gottman, State of the Union, part 2 · 5–10 minutes</p>
+  <p class="lead">Talk about what has worked or improved this month, and give each other credit for the effort.</p>
+  <div class="card">${[['working',"What's working well for us"],['improved','What has improved since last month'],['effort','Effort we noticed from each other']].map(([k,l])=>`<label class="f"><span>${l}</span>${ta('right.'+k,e.right[k],l)}</label>`).join('')}</div>
+  ${pv&&(pv.close.a||pv.close.b)?`<div class="card" style="margin-top:18px"><h3>Last month's closing requests</h3>
+   <label class="chk"><input type="checkbox" data-m="${prevOf(S.m)}" data-k="close.keptA" ${pv.close.keptA?'checked':''}>${nm('a')} asked her for: ${esc(pv.close.a||'nothing noted')}</label>
+   <label class="chk"><input type="checkbox" data-m="${prevOf(S.m)}" data-k="close.keptB" ${pv.close.keptB?'checked':''}>${nm('b')} asked him for: ${esc(pv.close.b||'nothing noted')}</label>
+   <p class="small">Tick the ones that happened.</p></div>`:''}`;
+ }else if(id==='q'){
+  h=`<h2>Monthly check-in questions</h2><p class="src">Adapted from Paired's monthly questions · about 15 minutes</p>
+  <p class="lead">Take turns asking. Listen without interrupting. Jot down anything you want to remember.</p>
+  <div class="qs">${QS.map((q,i)=>`<div class="q"><label for="q${i}">${i+1}. ${q}</label><textarea id="q${i}" data-k="q.${i}" rows="2" placeholder="Notes">${esc(e.q[i])}</textarea></div>`).join('')}</div>
+  <div class="card"><h3>Quick ratings, 1 (struggling) to 5 (great)</h3><div class="scroll"><table class="rt"><thead><tr><th>Area</th><th>${nm('a')}</th><th>${nm('b')}</th></tr></thead><tbody>
+  ${AREAS.map(([k,l])=>`<tr><td>${l}</td>${['a','b'].map(p=>`<td><div class="seg" role="group" aria-label="${esc(l)}, ${nm(p)}">${[1,2,3,4,5].map(n=>`<button data-rate="${p}.${k}.${n}" class="${e.rate[p][k]===n?'on':''}" aria-pressed="${e.rate[p][k]===n}">${n}</button>`).join('')}</div></td>`).join('')}</tr>`).join('')}
+  </tbody></table></div></div>`;
+}else if(id==='life'){
+  const L=e.life,pm=prevOf(S.m),pv=norm(S.months[pm]);
+  const open=pv?pv.life.actions.filter(x=>x.text&&!x.done):[];
+  const who=(k,v)=>`<select data-k="${k}" aria-label="Who">${[['a',S.names.a||'Husband'],['b',S.names.b||'Wife'],['both','Both']].map(([o,l])=>`<option value="${o}" ${v===o?'selected':''}>${esc(l)}</option>`).join('')}</select>`;
+  h=`<h2>Life areas review</h2><p class="src">Your own monthly evaluation · about 15 minutes</p>
+  <p class="lead">Go through each area of your life together. Write honest feedback, rate the month overall, and turn what needs to change into action items with an owner.</p>
+  ${pv&&pv.life.actions.length?`<div class="card" style="margin-bottom:18px"><h3>Action items from ${esc(label(pm))}</h3>
+   ${pv.life.actions.map((x,i)=>x.text?`<label class="chk"><input type="checkbox" data-m="${pm}" data-k="life.actions.${i}.done" ${x.done?'checked':''}><span><b>${esc(x.who==='both'?'Both':(S.names[x.who]||''))}:</b> ${esc(x.text)}</span></label>`:'').join('')}
+   ${open.length?`<button class="btn ghost" data-carry="1" style="margin-top:8px">Carry ${open.length} unfinished item${open.length>1?'s':''} into this month</button>`:'<p class="small">All done. Well done, you two.</p>'}</div>`:''}
+  <div class="card" style="margin-bottom:18px"><h3>Overall, how was this month? (1–10)</h3>
+   <div class="seg seg10" role="group" aria-label="Overall rating">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button data-overall="${n}" class="${L.overall===n?'on':''}" aria-pressed="${L.overall===n}">${n}</button>`).join('')}</div>
+   <label class="f" style="margin-top:12px"><span>Overall notes</span>${ta('life.overallNotes',L.overallNotes,'The big picture this month',3)}</label></div>
+  <div class="two">${LIFE.map(([k,t,d])=>`<label class="card f"><span>${t}</span><small class="small">${d}</small>${ta('life.areas.'+k,L.areas[k],'Feedback: what happened, what got in the way',6)}</label>`).join('')}
+   <label class="card f"><span>Things that need to change</span>${ta('life.change',L.change,'What we will stop or do differently',6)}</label>
+   <label class="card f"><span>Things to continue</span>${ta('life.keep',L.keep,'What is working and worth keeping',6)}</label></div>
+  <div class="card" style="margin-top:18px"><h3>Action items for next month</h3>
+   ${L.actions.length?L.actions.map((x,i)=>`<div class="act"><input type="checkbox" data-k="life.actions.${i}.done" ${x.done?'checked':''} aria-label="Done"><input class="t" data-k="life.actions.${i}.text" value="${esc(x.text)}" placeholder="What needs to happen" aria-label="Action item">${who(`life.actions.${i}.who`,x.who)}<button class="btn ghost" data-delact="${i}" aria-label="Remove item">✕</button></div>`).join(''):'<p class="small">No action items yet.</p>'}
+   <button class="btn" data-addact="1" style="margin-top:8px">+ Add action item</button></div>`;
+ }else if(id==='issue'){
+  h=`<h2>One issue or regrettable incident</h2><p class="src">Gottman, State of the Union, part 3 · about 15 minutes</p>
+  <p class="lead">Pick one concern. Take turns as Speaker and Listener. Both of you should feel understood before you try to solve it.</p>
+  <div class="formula"><b>Speaker:</b> I feel ___ about ___, and I need ___. Describe the situation, not your partner's character, and say what you need in positive terms.</div>
+  <p><b>Listener:</b> listen without getting defensive, summarize what you heard, and ask "Did I get that right?"</p>
+  <ul class="att">${[['A','wareness of your partner’s feelings'],['T','olerance: two views can both be valid'],['T','urning toward their need'],['U','nderstanding their side'],['N','on-defensive listening'],['E','mpathy in how you respond']].map(([l,t])=>`<li><b>${l}</b>${t}</li>`).join('')}</ul>
+  <div class="card"><label class="f"><span>The issue or incident</span>${ta('issue.what',e.issue.what,'The issue or incident')}</label>
+  <div class="two"><label class="f"><span>${nm('a')} tells her: I feel… about… I need…</span>${ta('issue.a',e.issue.a,'I feel… about… and I need you to…',3)}</label><label class="f"><span>${nm('b')} tells him: I feel… about… I need…</span>${ta('issue.b',e.issue.b,'I feel… about… and I need you to…',3)}</label></div>
+  <label class="f"><span>What we agreed to try</span>${ta('issue.agree',e.issue.agree,'What we agreed to try')}</label></div>`;
+ }else if(id==='close'){
+  h=`<h2>The closing question</h2><p class="src">Gottman, State of the Union, part 4 · about 5 minutes</p>
+  <p class="lead">Each of you answers: <b>"What can I do next month to make you feel more loved?"</b> Say what you'd like to happen, not what you'd like to stop. Next month's step 2 brings these back.</p>
+  <div class="two">${['a','b'].map(p=>`<label class="card f"><span>${nm(p)} asks ${pr(p).o} for</span>${ta('close.'+p,e.close[p],`Something specific ${pr(p).s} can do next month`,3)}</label>`).join('')}</div>
+  <p class="lead" style="margin-top:20px">End with a hug, and thank each other for showing up.</p>`;
+ }else{
+  const ms=Object.keys(S.months).filter(m=>filled(S.months[m],'appr')||filled(S.months[m],'life')||filled(S.months[m],'q')||filled(S.months[m],'close')).sort().reverse();
+  h=`<h2>Your year of check-ins</h2><p class="lead">Rating totals out of 20 for each partner. One low month is normal; the same area staying low for several months is worth more attention, or a couples counselor.</p>
+  <div class="hist">${ms.length?ms.map(m=>{const x=S.months[m],A=total(x,'a'),B=total(x,'b');return `<div class="hrow"><div><h3>${esc(label(m))}</h3><button class="btn ghost" data-open="${m}" style="margin-top:8px">Open</button></div>
+   <div><div class="bar"><span>${nm('a')}</span><div><s style="width:${(A||0)*5}%"></s></div><output>${A??'–'}</output></div><div class="bar"><span>${nm('b')}</span><div><s class="b" style="width:${(B||0)*5}%"></s></div><output>${B??'–'}</output></div></div>
+   <div class="small">${norm(x).life.overall?`<b>Overall:</b> ${x.life.overall}/10<br>`:''}${x.life.actions.length?`<b>Action items:</b> ${x.life.actions.filter(a=>a.done).length} of ${x.life.actions.length} done<br>`:''}<b>Issue:</b> ${esc(x.issue.what||'none noted')}<br><b>Requests:</b> ${esc(x.close.a||'–')} ${x.close.keptA?'(kept)':''} · ${esc(x.close.b||'–')} ${x.close.keptB?'(kept)':''}</div></div>`}).join(''):'<p>No check-ins yet. Start with step 1.</p>'}</div>
+  <details class="backup" open><summary>Backup &amp; restore</summary>
+   <p class="small">Your check-ins are saved in this browser only. Copy a backup now and then, and paste it here to move to another device or browser. Restoring adds or updates the months in the backup and keeps your other months.</p>
+   <div class="row"><button class="btn" id="copy">Copy backup</button><button class="btn ghost" id="dl">Download .json</button><label class="btn ghost" for="file" style="display:inline-flex;align-items:center">Open .json file</label><input type="file" id="file" accept="application/json,.json" hidden></div>
+   <textarea id="paste" rows="4" placeholder="Paste a backup here, then press Restore"></textarea>
+   <div class="row"><button class="btn" id="restore">Restore</button><button class="btn ghost" id="wipe">Erase everything</button></div>
+   <div id="msg" role="status"></div>
+  </details>`;
+ }
+ $('panel').innerHTML=h+navBtns();
+ document.querySelectorAll('#panel textarea').forEach(fit);
+ $('month').value=S.m;$('nameA').value=S.names.a;$('nameB').value=S.names.b;
+}
+
+function fit(t){t.style.height='auto';t.style.height=Math.min(t.scrollHeight+2,520)+'px'}
+function setPath(o,path,v){const k=path.split('.');let x=o;for(let i=0;i<k.length-1;i++)x=x[k[i]];x[k[k.length-1]]=v}
+const msg=t=>{const m=$('msg');if(m)m.textContent=t};
+function restoreFrom(txt){try{const d=JSON.parse(txt);if(!d||!d.months)throw 0;if(S.sample)S.months={};const ks=Object.keys(d.months).sort();ks.forEach(k=>{S.months[k]=norm(d.months[k])});if(d.names&&d.names.a&&d.names.b&&(S.names.a==='Husband'||!S.names.a))S.names=d.names;S.sample=false;S.step=STEPS.length-1;save();render();msg(`Restored ${ks.length} month${ks.length>1?'s':''}: ${ks.map(label).join(', ')}.`)}catch(e){msg('That doesn’t look like a check-in backup.')}}
+
+document.addEventListener('input',ev=>{
+ const t=ev.target;
+ if(t.id==='nameA'||t.id==='nameB'){S.names[t.id==='nameA'?'a':'b']=t.value;save();drawRings();return}
+ if(t.tagName==='TEXTAREA')fit(t);
+ if(t.dataset.k){const tgt=t.dataset.m?S.months[t.dataset.m]:cur();setPath(tgt,t.dataset.k,t.type==='checkbox'?t.checked:t.value);save();renderSteps()}
+});
+document.addEventListener('change',ev=>{
+ const t=ev.target;
+ if(t.id==='month'&&t.value){S.m=t.value;save();render()}
+ if(t.id==='nameA'||t.id==='nameB')render();
+ if(t.id==='file'&&t.files[0]){t.files[0].text().then(restoreFrom)}
+});
+let wipeArmed=false;
+document.addEventListener('click',ev=>{
+ const b=ev.target.closest('button');if(!b)return;
+ if(b.dataset.step!=null){S.step=+b.dataset.step;save();render();window.scrollTo({top:$('steps').offsetTop-8,behavior:'smooth'})}
+ else if(b.dataset.go!=null){S.step=+b.dataset.go;save();render();window.scrollTo({top:$('steps').offsetTop-8,behavior:'smooth'})}
+ else if(b.dataset.open){S.m=b.dataset.open;S.step=0;save();render()}
+ else if(b.dataset.overall){const L=cur().life,n=+b.dataset.overall;L.overall=L.overall===n?null:n;save();render()}
+ else if(b.dataset.addact){cur().life.actions.push({text:'',who:'both',done:false});save();render();const ins=document.querySelectorAll('.act input.t');if(ins.length)ins[ins.length-1].focus()}
+ else if(b.dataset.delact!=null){cur().life.actions.splice(+b.dataset.delact,1);save();render()}
+ else if(b.dataset.carry){const pv=norm(S.months[prevOf(S.m)]),L=cur().life;pv.life.actions.filter(x=>x.text&&!x.done&&!L.actions.some(y=>y.text===x.text)).forEach(x=>L.actions.push({text:x.text,who:x.who,done:false}));save();render()}
+ else if(b.dataset.rate){const[p,k,n]=b.dataset.rate.split('.');const e=cur();e.rate[p][k]=e.rate[p][k]===+n?undefined:+n;save();
+  b.parentElement.querySelectorAll('button').forEach(x=>{const on=e.rate[p][k]===+x.textContent;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});drawRings();renderSteps()}
+ else if(b.id==='clearSample'){S={names:{a:'Husband',b:'Wife'},m:thisMonth,step:0,sample:false,months:{}};save();render()}
+ else if(b.id==='copy'){navigator.clipboard.writeText(JSON.stringify(S)).then(()=>msg('Backup copied. Paste it somewhere safe.'),()=>{$('paste').value=JSON.stringify(S);$('paste').select();msg('Copy blocked here. The backup is in the box below; copy it by hand.')})}
+ else if(b.id==='dl'){try{const u=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download='marriage-check-in-backup.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);msg('If nothing downloaded, use Copy backup instead.')}catch(e){msg('Downloads are blocked here. Use Copy backup instead.')}}
+ else if(b.id==='restore'){restoreFrom($('paste').value)}
+ else if(b.id==='wipe'){if(!wipeArmed){wipeArmed=true;b.textContent='Tap again to erase all check-ins';setTimeout(()=>{wipeArmed=false;if(b.isConnected)b.textContent='Erase everything'},4000)}else{S={names:S.names,m:thisMonth,step:0,sample:false,months:{}};save();render()}}
+});
+const start=()=>render();
+start();
+}
+</script>
+</body>
+</html>
